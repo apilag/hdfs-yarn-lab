@@ -1,0 +1,53 @@
+-p1: En la de yarn me aparece un nodo con la memoria de 2 Gb y 8 vCores, estos valores se declaran en yarn.site.xml
+
+-p2: vCore es el numero de nucleos que puede llegar a usar del procesador y el MB es el numero de MB de RAM
+Y no se pone toda la capacidad de RAM ya que hay que reservar algo para otros servicios, se suele poner lo suficiente
+ para que funcione cada servicio sin problema, tampoco RAM de sobra ya que despues nos podria perjudicar en otros servicios
+
+-p3: Se realizan 1000 tareas map ya que se define en el propio comando, y se realiza 1 tarea reduce ya que el pi por defecto solo tiene 1 unica tarea reduce 
+
+El map es el que genera los puntos dentro del cuadrado y cuenta cada uno de ellos diciendo cuales estan dentro y cuales fuera
+la tarea reduce basicamente se encarga de realizar la tarea matematica de este problema
+
+-p4: El map lee todo el fichero de entrada y va contando todas las palabras con el formato
+palabra   1 , en todas les pone 1 y hace que se repitan
+
+el reduce lo que hace al final es sumar todos los 1 y lo minimiza a palabra   seguido del numero de veces que se repite
+
+las palabras mas repetidas son: 
+que    10351
+de    8947
+y    8042
+la    4941
+a    4725
+en    3883
+el    3726
+no    2786
+se    2382
+los    2122
+
+-p5: Un trabajo de 30 segundos en tiempo de pared puede llegar a durar mas ya que sus tareas se ejecutan en paralelo, en cambio las tareas de reduce las hace en su propio contenedor, asi que si hay varias puestas a la vez, sus teimppos se suman.
+
+-p6: Con 1 reducer, la salida es de 1 fichero, con el reducer en 5, la salida es de 5 ficheros. 
+Hadoop crea los 20 ficheros, pero en este caso crearia 12 de ellos vacios ya que solo le meteria informacion a 8 de ellos.
+Despues de ejecutar el ejemplo se puede ver que si crea todos los archivos pero los que no tiene informacion pesan, 0 bytes.
+
+-p7: yarn.nodemanager.resource.memory-mb es la memoria RAM total que tiene un nodo
+     yarn.scheduler.minimum-allocation-mb es el tamaño minimo que debe de ocupar cada contenedor
+     yarn.scheduler.maximum-allocation-mb es el tamaño maximo de un contenedor individual
+     mapreduce.map.memory.mb es la memoria que pide cada contenedor de map
+     
+    La memoria total que puede ofrecer es de 6144MB y de 24vCores ya que tengo 3 nodos y se suma la capacidad que tiene cada uno
+    
+-p8:  Tendria que tener 3072MB como minimo y en cada nodo tambien de 3072MB.
+	si subes solo yarn.nodemanager.resource.memory-mb a 4096 no lo arregla ya que no podria validar la peticion sin subir el maximum-allocation-mb
+	
+	El limite del nodo es la memoria que puede repartir un nodo entre sus contenedores y el planificador es la memoria que puede repartir en un solo contenedor.
+	
+-p9:  si, el trabajo ha sobrevivido a la muerte del nodo, el resourcemanager ha detectado la caida del nodo, el applicationMaster reprogramo la tarea para que se realice en los otros nodemanagers que aun siguen vivos, si mato el ultimo nodemanager, no seguiria la tarea ya que no tendria donde ejecutarse
+
+-p10: Con los logs activados, al terminar cada trabajo, estos se copian a HDFS, asi se pueden seguir viendo aunque un nodo quede inutilizable.
+
+con el property yarn.log-aggregation-enable en true.
+
+SIn agregacion los logs se quedan en yarn.nodemanager.log-dirs dentro del contenedo, es decir que solo estaria en un nodo y si este se pierde, se perderia tambien la informacion.
